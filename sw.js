@@ -1,6 +1,6 @@
 // ToneCraft service worker: app shell cache for offline use
 const CACHE = "tonecraft-v1";
-const SHELL = [".", "index.html", "styles.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png"];
+const SHELL = [".", "index.html", "styles.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png", "vendor/ffmpeg.min.js", "vendor/814.ffmpeg.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -11,8 +11,8 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  // never cache backend calls or the heavy ffmpeg encoder
-  if (url.origin !== location.origin || url.pathname.includes("ffmpeg")) return;
+  // never touch cross-origin requests (CDN wasm etc.)
+  if (url.origin !== location.origin) return;
   e.respondWith(
     caches.match(e.request).then(
       (hit) => hit || fetch(e.request).then((resp) => {
