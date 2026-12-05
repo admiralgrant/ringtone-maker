@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ToneCraft — Ringtone Maker</title>
+<meta name="description" content="Make your own iPhone and Android ringtones. Pick any song, trim the best part, fade, boost and export in high quality." />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0b0716" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="ToneCraft — Ringtone Maker" />
+<meta property="og:description" content="Turn any song into a high-quality ringtone in seconds. Free, no sign-up." />
+<meta property="og:url" content="https://admiralgrant.github.io/ringtone-maker/" />
+<meta property="og:image" content="https://admiralgrant.github.io/ringtone-maker/icon-512.png" />
+<link rel="icon" href="icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<main id="app">
+  <header class="top">
+    <div>
+      <p class="eyebrow">ToneCraft</p>
+      <h1>Ringtone Maker</h1>
+      <p class="tagline">Pick any song, trim the perfect part, and export a high-quality ringtone. Free, private — your music never leaves your phone.</p>
+    </div>
+    <button id="howBtn" class="ghost-btn">How to install</button>
+  </header>
+
+  <!-- pick -->
+  <section id="pickStep" class="panel">
+    <div id="dropZone" class="drop">
+      <svg class="big-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <h2>Choose a song</h2>
+      <p class="muted">Tap to browse, or drag &amp; drop an audio file. MP3, WAV, M4A, OGG — anything works.</p>
+      <button id="pickBtn" class="gold-btn">Pick a song</button>
+      <input type="file" id="fileInput" accept="audio/*" hidden />
+    </div>
+    <p id="loadStatus" class="feedback"></p>
+  </section>
+
+  <!-- edit -->
+  <section id="editStep" class="hidden">
+    <div class="panel">
+      <div class="row-between">
+        <div>
+          <p class="eyebrow" id="songName">Your song</p>
+          <p class="muted" id="songMeta"></p>
+        </div>
+        <button id="changeBtn" class="ghost-btn">Change song</button>
+      </div>
+
+      <div class="wave-wrap">
+        <canvas id="wave" height="140"></canvas>
+        <div id="region" class="region"></div>
+      </div>
+      <p class="muted small">Drag the gold window to pick your part — or use the sliders below.</p>
+
+      <div class="ctl">
+        <label>Start <b id="startVal">0.0s</b></label>
+        <input type="range" id="start" min="0" max="30" step="0.1" value="0" />
+      </div>
+      <div class="ctl">
+        <label>Length <b id="lenVal">30s</b></label>
+        <input type="range" id="len" min="1" max="40" step="1" value="30" />
+      </div>
+      <div class="ctl-row">
+        <div class="ctl">
+          <label>Fade in <b id="fadeInVal">0.0s</b></label>
+          <input type="range" id="fadeIn" min="0" max="3" step="0.1" value="0" />
+        </div>
+        <div class="ctl">
+          <label>Fade out <b id="fadeOutVal">0.0s</b></label>
+          <input type="range" id="fadeOut" min="0" max="3" step="0.1" value="0" />
+        </div>
+      </div>
+      <div class="ctl">
+        <label>Boost <b id="boostVal">100%</b></label>
+        <input type="range" id="boost" min="50" max="200" step="5" value="100" />
+      </div>
+
+      <div class="play-row">
+        <button id="playBtn" class="gold-btn">▶ Preview</button>
+        <button id="stopBtn" class="ghost-btn hidden">■ Stop</button>
+      </div>
+
+      <button id="exportBtn" class="gold-btn wide">Export ringtone (.m4r)</button>
+      <p id="exportStatus" class="feedback"></p>
+      <div id="exportDone" class="done-box hidden">
+        <h3>Your ringtone is ready 🎉</h3>
+        <a id="downloadLink" class="gold-btn wide" download="my-ringtone.m4r">Download .m4r</a>
+        <p class="muted small">AAC 256kbps — the highest quality iOS ringtones allow.</p>
+      </div>
+    </div>
+
+    <div class="panel install-guide">
+      <h2>Install it on your phone</h2>
+      <div class="steps">
+        <div class="step"><b>iPhone:</b> download the .m4r → open it in <b>GarageBand</b> (free) → long-press the file in GarageBand and <b>Share → Ringtone</b> → it appears in Settings → Sounds. Full steps in the guide above.</div>
+        <div class="step"><b>Android:</b> download the file → open Settings → Sound → Phone ringtone → <b>Add ringtone</b> → pick your file. One tap and done.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- guide modal -->
+  <div id="guide" class="modal hidden">
+    <div class="modal-card">
+      <button id="guideClose" class="ghost-btn">Close</button>
+      <h2>iPhone — the 3-tap GarageBand way</h2>
+      <ol class="steps">
+        <li>Tap <b>Export</b> and download your <b>.m4r</b> file (it saves to Files → Downloads).</li>
+        <li>Tap the file and choose <b>Open in… → GarageBand</b>.</li>
+        <li>In GarageBand, long-press the file → <b>Share → Ringtone</b> → tap <b>Export</b>.</li>
+        <li>Choose <b>Use sound as… → Standard Ringtone</b> (or assign to a contact).</li>
+      </ol>
+      <p class="muted small">Why the extra step? Apple doesn't let any app change your ringtone directly — this is the same path every ringtone app on the App Store uses.</p>
+      <h2>Android — instant</h2>
+      <ol class="steps">
+        <li>Download the file.</li>
+        <li>Settings → Sound &amp; vibration → Phone ringtone → <b>Add ringtone</b> → pick it.</li>
+      </ol>
+    </div>
+  </div>
+
+  <footer class="foot">ToneCraft — your music stays on your phone. Nothing is uploaded.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
