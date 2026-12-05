@@ -199,13 +199,16 @@
     $("exportStatus").textContent = "Loading the encoder (one time, ~30MB)…";
     await new Promise((res, rej) => {
       const s = document.createElement("script");
-      s.src = "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/ffmpeg.min.js";
+      s.src = "vendor/ffmpeg.min.js"; // self-hosted so the worker chunk is same-origin
       s.onload = res; s.onerror = () => rej(new Error("Couldn't reach the encoder CDN. Check your connection."));
       document.head.appendChild(s);
     });
-    const { createFFmpeg } = window.FFmpegWASM;
-    ffmpeg = createFFmpeg({ log: false });
-    await ffmpeg.load();
+    const FFmpeg = window.FFmpegWASM.FFmpeg;
+    ffmpeg = new FFmpeg();
+    await ffmpeg.load({
+      coreURL: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js",
+      wasmURL: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.wasm",
+    });
     return ffmpeg;
   }
 
@@ -235,10 +238,11 @@
       // 3) ffmpeg -> AAC 256k in m4a container
       const ff = await ensureFFmpeg();
       $("exportStatus").textContent = "Encoding high-quality AAC…";
-      ff.FS("writeFile", "in.wav", wavBytes);
-      await ff.run("-i", "in.wav", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "out.m4a");
-      const m4a = ff.FS("readFile", "out.m4a");
-      ff.FS("unlink", "in.wav"); ff.FS("unlink", "out.m4a");
+      await ff.writeFile("in.wav", wavBytes);
+      await ff.exec(["-i", "in.wav", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "out.m4a"]);
+      const m4a = await ff.readFile("out.m4a");
+      await ff.deleteFile("in.wav");
+      await ff.deleteFile("out.m4a");
 
       // 4) download
       const blob = new Blob([m4a.buffer], { type: "audio/mp4" });
